@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo guide — Smart Car Inventory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="section-head">
+      <span class="eyebrow">Presentation path</span>
+      <h1 class="page-title">Demo guide</h1>
+      <p class="lede">
+        Talk track from DEMO_GUIDE.md. The HTML console covers design, fleet proof, ask, faults,
+        BI findings, and SQL. Full Oracle upgrade scripts live under <code>sql/</code>.
+      </p>
+    </header>
+
+    <ol class="steps">
+      <li>
+        <div>
+          <strong>Introduction</strong>
+          <div class="say">Dealerships lose track of inspections and faults when records are scattered. The Oracle and PL/SQL system keeps them in one place, enforces rules, records who did what, and predicts which parts to check.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Design</strong>
+          <div class="say">Primary keys identify rows; foreign keys link CAR, MECHANIC, INSPECTION, FAULT_REPORT, STATUS_HISTORY, plus roles, alerts, predictions, and load rejects.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Prove constraints</strong>
+          <div class="say">Open SQL explorer for KPI queries that use the values the database stores: IN_REPAIR, CRITICAL, BLOCKED.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Load & predict</strong>
+          <div class="say">NHTSA ODI complaints feed BULK COLLECT / FORALL loads; bad rows go to load_rejects. predict() compares a 3-month average with linear regression.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Break a rule</strong>
+          <div class="say">register_car rejects future years (R1) and duplicate IDs (R2), plus the weekday restriction when enabled.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Roles</strong>
+          <div class="say">check_access runs before every action. Try recording a fault as inactive old_mechanic or manager without FAULT permission.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Triggers</strong>
+          <div class="say">record_fault three times on one car: status becomes IN_REPAIR; the third fault raises an alert at the default repeat limit.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>History</strong>
+          <div class="say">Audit log and status history show who, what, and when—including blocked attempts.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Ask & use it</strong>
+          <div class="say">Ask “Common faults for Toyota?” then an off-topic league question. The website applies the same keyword rules as the original Flask demo.</div>
+        </div>
+      </li>
+    </ol>
+
+    <section class="section">
+      <div class="two-col">
+        <div class="panel">
+          <h3>Local HTML</h3>
+          <pre class="sql-pane" style="min-height:0">cd smartcar
+python3 -m http.server 8765 --bind 127.0.0.1
+# open http://127.0.0.1:8765/</pre>
+        </div>
+        <div class="panel">
+          <h3>Optional Flask mirror</h3>
+          <pre class="sql-pane" style="min-height:0">cd smartcar
+pip install flask
+python app/app.py
+# open http://127.0.0.1:5000/</pre>
+          <p class="muted" style="margin:0.75rem 0 0;font-size:0.9rem">Uses in-memory sample data—no Oracle DSN or passwords.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h3>Data source</h3>
+        <p class="muted" style="margin:0">
+          National Highway Traffic Safety Administration (NHTSA), Office of Defects Investigation,
+          consumer complaints. Field mapping and limits are documented in DATA_SOURCE.md.
+          Severity maps crash/fire flags to CRITICAL, otherwise MAJOR.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory</strong> · Demo walkthrough · SHUMBUSHO Benjamin B
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

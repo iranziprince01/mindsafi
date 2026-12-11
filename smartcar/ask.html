@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ask the data — Smart Car Inventory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="section-head">
+      <span class="eyebrow">Demo steps 12–13</span>
+      <h1 class="page-title">Ask the data</h1>
+      <p class="lede">
+        Keyword matching over fault and prediction views—the Flask app’s /ask route, without embedding
+        database passwords. Off-topic questions (for example sports) correctly refuse.
+      </p>
+    </header>
+
+    <div class="two-col">
+      <form class="panel ask-form" id="ask-form">
+        <h3>Question</h3>
+        <label>Ask
+          <div class="row">
+            <input name="q" id="q" required placeholder="Common faults for Toyota?" autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Ask</button>
+          </div>
+        </label>
+        <div class="chips" aria-label="Suggestions">
+          <button type="button" class="chip" data-q="Common faults for Toyota?">Common faults for Toyota?</button>
+          <button type="button" class="chip" data-q="Predict next month">Predict next month</button>
+          <button type="button" class="chip" data-q="Common components for Honda">Common components for Honda</button>
+          <button type="button" class="chip" data-q="Who will win the league?">Who will win the league?</button>
+        </div>
+        <div class="answer-box" id="answer" aria-live="polite">Ask a question to see matched rows.</div>
+      </form>
+
+      <aside class="panel">
+        <h3>How matching works</h3>
+        <ul class="feature-list">
+          <li><strong>Brand in the question</strong> Filters v_ai_faults-style rows to that manufacturer.</li>
+          <li><strong>“common” / “component”</strong> Top three components by count.</li>
+          <li><strong>“predict” / “next month”</strong> Top three moving averages from predictions.</li>
+          <li><strong>Everything else</strong> Returns that the console does not have that data.</li>
+        </ul>
+        <p class="muted" style="margin:1.25rem 0 0;font-size:0.9rem">
+          Original Oracle path used a read-only ai_reader account limited to two views.
+          This browser console applies the same keyword rules on sample data.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory</strong> · Ask · Sample keyword matching
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const input = document.getElementById("q");
+    const answer = document.getElementById("answer");
+
+    function runAsk(q) {
+      answer.textContent = SmartcarData.ask(q) || "I don't have that data.";
+    }
+
+    document.getElementById("ask-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runAsk(input.value);
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        input.value = btn.dataset.q;
+        runAsk(btn.dataset.q);
+      });
+    });
+  </script>
+</body>
+</html>
