@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Business Intelligence — Smart Car Inventory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="section-head">
+      <span class="eyebrow">Phase VIII</span>
+      <h1 class="page-title">Business Intelligence</h1>
+      <p class="lede">
+        Executive KPIs and decision-support views for management, workshop leads, and compliance—
+        computed live from the sample dataset described in BI.md.
+      </p>
+    </header>
+
+    <div class="kpi-strip" id="bi-kpis"></div>
+
+    <div class="two-col">
+      <section class="panel">
+        <h3>Faults by severity</h3>
+        <div class="chart-bars" id="sev-bars"></div>
+      </section>
+      <section class="panel">
+        <h3>Vehicle status distribution</h3>
+        <div class="chart-bars" id="status-bars"></div>
+      </section>
+    </div>
+
+    <div class="two-col" style="margin-top:1.25rem">
+      <section class="panel">
+        <h3>Top components</h3>
+        <div class="chart-bars" id="comp-bars"></div>
+      </section>
+      <section class="panel">
+        <h3>Inspections per mechanic</h3>
+        <div class="chart-bars" id="mech-bars"></div>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Predictions</span>
+        <h2>Parts to watch next</h2>
+        <p>
+          Three-month moving average versus linear regression—the same idea as pkg_app.predict
+          and v_ai_predictions. inspect() surfaces the top averages for mechanics.
+        </p>
+      </div>
+      <div id="pred-table"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Audit dashboard</span>
+        <h2>Allowed vs denied operations</h2>
+        <p>Compliance officers review BLOCKED attempts that stay in the audit log.</p>
+      </div>
+      <div id="audit-table"></div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h3>Analysis findings</h3>
+        <ul class="feature-list" id="findings"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory</strong> · BI console · Sample KPIs
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const { esc, badgeAudit, renderBars } = SmartcarUI;
+    const k = SmartcarData.kpis();
+    document.getElementById("bi-kpis").innerHTML = `
+      <div class="kpi"><div class="label">Total cars</div><div class="value">${k.totalCars}</div><div class="hint">Weekly executive</div></div>
+      <div class="kpi"><div class="label">Under repair</div><div class="value">${k.underRepair}</div><div class="hint">Resource allocation</div></div>
+      <div class="kpi"><div class="label">Pass rate</div><div class="value">${k.passRate}%</div><div class="hint">Quality assurance</div></div>
+      <div class="kpi"><div class="label">Audit blocks</div><div class="value">${k.blocked}</div><div class="hint">Policy compliance</div></div>`;
+
+    renderBars(document.getElementById("sev-bars"), SmartcarData.severityCounts());
+    renderBars(document.getElementById("status-bars"), SmartcarData.statusDistribution());
+    renderBars(document.getElementById("comp-bars"), SmartcarData.componentCounts().slice(0, 6));
+    renderBars(document.getElementById("mech-bars"), SmartcarData.inspectionsPerMechanic());
+
+    const preds = SmartcarData.get().predictions;
+    document.getElementById("pred-table").innerHTML = `
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Component</th><th>Moving avg</th><th>Regression</th></tr></thead>
+        <tbody>${preds.map((p) => `<tr>
+          <td>${esc(p.component)}</td><td>${p.moving_avg}</td><td>${p.regression}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+
+    const audits = SmartcarData.get().audit_log;
+    document.getElementById("audit-table").innerHTML = `
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Who</th><th>Action</th><th>Table</th><th>Status</th><th>Message</th><th>When</th></tr></thead>
+        <tbody>${audits.map((a) => `<tr>
+          <td>${esc(a.username)}</td><td>${esc(a.action)}</td><td>${esc(a.table_name)}</td>
+          <td>${badgeAudit(a.status)}</td><td>${esc(a.message)}</td><td>${esc(a.action_date)}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+
+    document.getElementById("findings").innerHTML = SmartcarData.get().findings
+      .map((f) => `<li><strong>Finding</strong>${esc(f)}</li>`)
+      .join("");
+  </script>
+</body>
+</html>

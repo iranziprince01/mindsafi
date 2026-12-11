@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Faults — Smart Car Inventory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="section-head">
+      <span class="eyebrow">Operations</span>
+      <h1 class="page-title">Faults & alerts</h1>
+      <p class="lede">
+        Recording a dealer fault moves the car to IN_REPAIR. When fault count reaches the repeat limit
+        (<span id="limit-label">3</span>), a CRITICAL alert is raised—mirroring trg_fault_status and trg_fault_repeat.
+      </p>
+    </header>
+
+    <div class="two-col">
+      <form class="panel" id="fault-form">
+        <h3>Record a fault</h3>
+        <p class="muted" style="margin-top:0;font-size:0.9rem">Uses role check for FAULT permission (demo user IDs, no password login).</p>
+        <div class="form-grid" style="margin-top:1rem">
+          <label>User ID
+            <select name="user" required>
+              <option value="3">3 — mechanic (ACTIVE)</option>
+              <option value="4">4 — old_mechanic (INACTIVE)</option>
+              <option value="2">2 — manager (no FAULT)</option>
+              <option value="1">1 — admin (no FAULT)</option>
+            </select>
+          </label>
+          <label>Car ID
+            <select name="car" id="car-select" required></select>
+          </label>
+          <label>Component
+            <input name="part" required placeholder="e.g. Engine" value="Engine" />
+          </label>
+          <label>Severity
+            <select name="sev" required>
+              <option>MINOR</option>
+              <option selected>MAJOR</option>
+              <option>CRITICAL</option>
+            </select>
+          </label>
+          <label class="full">Description
+            <input name="desc" required placeholder="Fault description" value="Demo fault from web console" />
+          </label>
+        </div>
+        <div class="cta-row" style="margin-top:1rem">
+          <button class="btn btn-primary" type="submit">Save fault</button>
+          <button class="btn btn-ghost" type="button" id="reset-data">Reset sample data</button>
+        </div>
+      </form>
+
+      <div>
+        <div class="panel">
+          <h3>Fault alerts</h3>
+          <div id="alerts"></div>
+        </div>
+        <div class="panel" style="margin-top:1rem">
+          <h3>Status history</h3>
+          <div id="history"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">FAULT_REPORT</span>
+        <h2>All fault records</h2>
+        <p>Dealer faults (source_ref null) and NHTSA-loaded sample complaints.</p>
+      </div>
+      <div id="fault-table"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory</strong> · Fault recording · Sample data
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const { esc, badgeStatus, badgeSeverity, toast } = SmartcarUI;
+
+    function fillCars() {
+      const sel = document.getElementById("car-select");
+      sel.innerHTML = SmartcarData.get().cars
+        .map((c) => `<option value="${c.car_id}">${c.car_id} — ${esc(c.brand)} ${esc(c.model)} (${c.status})</option>`)
+        .join("");
+    }
+
+    function render() {
+      document.getElementById("limit-label").textContent = SmartcarData.get().rules.repeat_limit;
+      fillCars();
+      const d = SmartcarData.get();
+
+      document.getElementById("alerts").innerHTML = d.alerts.length
+        ? `<div class="table-wrap"><table class="data"><thead><tr><th>Alert</th><th>Car</th><th>Message</th><th>When</th></tr></thead>
+           <tbody>${d.alerts.map((a) => `<tr>
+             <td>${a.alert_id}</td><td>${a.car_id}</td><td>${esc(a.message)}</td><td>${esc(a.created_at)}</td>
+           </tr>`).join("")}</tbody></table></div>`
+        : `<p class="muted">No alerts yet. Record repeated faults on one car to raise one.</p>`;
+
+      document.getElementById("history").innerHTML = `
+        <div class="table-wrap"><table class="data"><thead><tr><th>Car</th><th>From</th><th>To</th><th>Date</th></tr></thead>
+        <tbody>${d.status_history.slice(0, 8).map((h) => `<tr>
+          <td>${h.car_id}</td><td>${badgeStatus(h.old_status)}</td><td>${badgeStatus(h.new_status)}</td><td>${esc(h.change_date)}</td>
+        </tr>`).join("")}</tbody></table></div>`;
+
+      document.getElementById("fault-table").innerHTML = `
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>ID</th><th>Car</th><th>Component</th><th>Description</th><th>Severity</th><th>Date</th><th>Source</th></tr></thead>
+          <tbody>${d.faults.map((f) => {
+            const car = SmartcarData.carById(f.car_id);
+            return `<tr>
+              <td>${f.fault_id}</td>
+              <td>${esc(car ? `${car.brand} ${car.model}` : f.car_id)}</td>
+              <td>${esc(f.component || "—")}</td>
+              <td title="${esc(f.fault_desc)}">${esc(f.fault_desc.slice(0, 48))}${f.fault_desc.length > 48 ? "…" : ""}</td>
+              <td>${badgeSeverity(f.severity)}</td>
+              <td>${esc(f.date_reported)}</td>
+              <td>${esc(f.source_ref || "DEALER")}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>`;
+    }
+
+    document.getElementById("fault-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = SmartcarData.recordFault({
+          userId: fd.get("user"),
+          carId: fd.get("car"),
+          part: fd.get("part"),
+          desc: fd.get("desc"),
+          severity: fd.get("sev"),
+        });
+        toast(res.alert ? "Fault saved — repeat alert raised" : "Fault saved");
+        render();
+      } catch (err) {
+        toast(err.message || String(err));
+      }
+    });
+
+    document.getElementById("reset-data").addEventListener("click", () => {
+      SmartcarData.reset();
+      toast("Sample data reset");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

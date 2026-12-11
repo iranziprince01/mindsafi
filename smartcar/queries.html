@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SQL explorer — Smart Car Inventory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="section-head">
+      <span class="eyebrow">Analytical SQL</span>
+      <h1 class="page-title">Query explorer</h1>
+      <p class="lede">
+        Run the BI and Phase V demonstration queries against the in-browser sample store.
+        SQL text matches the project docs (IN_REPAIR, CRITICAL, BLOCKED).
+      </p>
+    </header>
+
+    <div class="two-col">
+      <div class="query-list" id="query-list" role="list"></div>
+      <div>
+        <pre class="sql-pane" id="sql-pane" aria-label="SQL statement"></pre>
+        <div style="margin-top:1rem" id="result"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory</strong> · SQL explorer · Sample results
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const { tableFromRows } = SmartcarUI;
+    const list = document.getElementById("query-list");
+    const pane = document.getElementById("sql-pane");
+    const result = document.getElementById("result");
+    let active = SmartcarData.queries[0].id;
+
+    function renderList() {
+      list.innerHTML = SmartcarData.queries
+        .map(
+          (q) => `<button type="button" class="query-item ${q.id === active ? "active" : ""}" data-id="${q.id}" role="listitem">
+            <strong>${q.title}</strong>
+            <span>${q.blurb}</span>
+          </button>`
+        )
+        .join("");
+    }
+
+    function run(id) {
+      active = id;
+      const q = SmartcarData.queries.find((x) => x.id === id);
+      pane.textContent = q.sql;
+      result.innerHTML = tableFromRows(q.run());
+      renderList();
+    }
+
+    list.addEventListener("click", (e) => {
+      const btn = e.target.closest(".query-item");
+      if (btn) run(btn.dataset.id);
+    });
+
+    renderList();
+    run(active);
+  </script>
+</body>
+</html>

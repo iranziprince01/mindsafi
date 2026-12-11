@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Car Inventory & Fault Management</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Smart Car <span>Inventory</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="fleet.html">Fleet</a>
+      <a href="faults.html">Faults</a>
+      <a href="bi.html">BI</a>
+      <a href="ask.html">Ask</a>
+      <a href="queries.html">SQL</a>
+      <a href="demo.html">Demo</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div>
+      <h1 class="hero-brand">Smart Car<br /><em>Inventory</em></h1>
+      <p class="hero-lead">
+        Centralized dealership control for vehicles, inspections, and fault detection—
+        the Oracle and PL/SQL system by SHUMBUSHO Benjamin B, now as a working HTML console
+        with sample fleet data and BI surfaces.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="fleet.html">Open fleet</a>
+        <a class="btn btn-ghost" href="ask.html">Ask the data</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Problem</span>
+        <h2>Scattered records delay fault detection</h2>
+        <p>
+          Dealerships lose track of inspections and repairs when inventory lives in silos.
+          This system keeps cars, inspections, faults, and audit history in one place—
+          and flags vehicles with repeated issues before they reach sale.
+        </p>
+      </div>
+      <div class="kpi-strip" id="home-kpis" aria-live="polite"></div>
+    </section>
+
+    <section class="section">
+      <div class="split-note">
+        <div>
+          <div class="section-head">
+            <span class="eyebrow">What it delivers</span>
+            <h2>Rules at the database edge</h2>
+            <p>
+              The original project automates dealership operations with PL/SQL packages,
+              triggers, and role checks. This web console mirrors those flows on sample data
+              so you can explore fleet status, BI KPIs, keyword ask, and analytical SQL.
+            </p>
+          </div>
+          <ul class="feature-list">
+            <li><strong>Inventory & inspections</strong> Track ACTIVE, IN_REPAIR, and DISABLED cars with mechanic outcomes.</li>
+            <li><strong>Repeat-fault alerts</strong> After the repeat limit, cars raise CRITICAL alerts (trg_fault_repeat).</li>
+            <li><strong>Ask + predict</strong> Keyword matching over v_ai_faults and v_ai_predictions-style views.</li>
+            <li><strong>Audit trail</strong> SUCCESS and BLOCKED operations for compliance review.</li>
+          </ul>
+        </div>
+        <aside class="panel">
+          <h3>Author</h3>
+          <p class="muted" style="margin:0">
+            <strong style="color:var(--ink)">SHUMBUSHO Benjamin B</strong><br />
+            ID 28841 · AUCA Gishushu Campus<br />
+            Lecturer: Eric Maniraguha
+          </p>
+          <p class="muted" style="margin:1rem 0 0;font-size:0.9rem">
+            Sample data only. Live Oracle credentials are not embedded. See DEMO_GUIDE.md for the full database demo path.
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Smart Car Inventory & Fault Management System</strong>
+    · HTML console over the academic Oracle / PL/SQL project · NHTSA ODI complaints as external load source
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const k = SmartcarData.kpis();
+    document.getElementById("home-kpis").innerHTML = `
+      <div class="kpi"><div class="label">Registered cars</div><div class="value">${k.totalCars}</div><div class="hint">CAR inventory</div></div>
+      <div class="kpi"><div class="label">Under repair</div><div class="value">${k.underRepair}</div><div class="hint">STATUS = IN_REPAIR</div></div>
+      <div class="kpi"><div class="label">Pass rate</div><div class="value">${k.passRate}%</div><div class="hint">Inspection quality</div></div>
+      <div class="kpi"><div class="label">Critical faults</div><div class="value">${k.critical}</div><div class="hint">Severity CRITICAL</div></div>`;
+  </script>
+</body>
+</html>
